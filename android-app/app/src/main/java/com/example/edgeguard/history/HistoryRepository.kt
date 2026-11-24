@@ -43,6 +43,9 @@ class HistoryRepository private constructor(context: Context) {
     fun add(type: DetectionType, source: String, timeMillis: Long = System.currentTimeMillis()) {
         synchronized(lock) {
             val current = purge(_records.value)
+            // Same type within a few seconds = the same video, do not save a second row.
+            val latest = current.firstOrNull()
+            if (latest != null && latest.type == type && timeMillis - latest.timeMillis < DEDUPE_MS) return
             val nextId = (current.maxOfOrNull { it.id } ?: 0L) + 1L
             val updated = (listOf(DetectionRecord(nextId, timeMillis, type, source)) + current)
                 .sortedByDescending { it.timeMillis }
@@ -120,6 +123,7 @@ class HistoryRepository private constructor(context: Context) {
     companion object {
         private const val FILE_NAME = "history.json"
         private const val RETENTION_MONTHS = 3
+        private const val DEDUPE_MS = 5_000L   // same type within 5 seconds = same video
 
         @Volatile
         private var instance: HistoryRepository? = null

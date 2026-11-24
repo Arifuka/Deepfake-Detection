@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_flagged">%1$d video ditandakan</string>
+    <string name="filter_no_alert">Tiada amaran</string>
+    <string name="details_no_alert_title">Tiada amaran bukan jaminan</string>
+    <string name="details_no_alert_desc">EdgeGuard mencari label dan tanda A.I pada skrin anda. Jika tiada amaran, tiada tanda ditemui, tetapi ada video A.I tanpa label. Sentiasa berhati-hati.</string>
+</resources>

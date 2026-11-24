@@ -22,7 +22,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.example.edgeguard.EdgeGuardState
 import com.example.edgeguard.ProtectionState
 import com.example.edgeguard.R
+import com.example.edgeguard.history.HistoryRepository
 import com.example.edgeguard.settings.AppPrefs
 import com.example.edgeguard.settings.AppSettings
 import com.example.edgeguard.settings.findActivity
@@ -66,7 +69,7 @@ private object SupportContact {
     const val WHATSAPP = "60000000000"
 }
 
-private enum class SPage { Main, Data, Learn, OnDevice, HistoryNote, Policy, Manual, Support, Appearance }
+private enum class SPage { Main, Data, Learn, OnDevice, HistoryNote, Policy, Manual, Support, Appearance, Erase }
 
 
 /** Settings tab: status + switch, "Data & privacy", "Learn & get help" and the pages under them. */
@@ -77,7 +80,7 @@ fun SettingsScreen(onStart: () -> Unit, onStop: () -> Unit) {
 
     fun go(p: SPage) { page = p.ordinal }
     fun parent(p: SPage): SPage = when (p) {
-        SPage.OnDevice, SPage.HistoryNote, SPage.Policy -> SPage.Data
+        SPage.OnDevice, SPage.HistoryNote, SPage.Policy, SPage.Erase -> SPage.Data
         SPage.Manual, SPage.Support -> SPage.Learn
         else -> SPage.Main
     }
@@ -94,6 +97,7 @@ fun SettingsScreen(onStart: () -> Unit, onStop: () -> Unit) {
             NavRow(R.drawable.ic_phone_outline, R.string.setting_on_device_only) { go(SPage.OnDevice) }
             NavRow(R.drawable.ic_board, R.string.setting_video_detection_history) { go(SPage.HistoryNote) }
             NavRow(R.drawable.ic_clipboard, R.string.setting_privacy_and_policy) { go(SPage.Policy) }
+            NavRow(R.drawable.ic_lock, R.string.setting_erase_data) { go(SPage.Erase) }
         }
 
         SPage.Learn -> SubPage(R.string.section_learn_and_get_help, onBack = { go(SPage.Main) }) {
@@ -114,6 +118,8 @@ fun SettingsScreen(onStart: () -> Unit, onStop: () -> Unit) {
             speak(a)
             Text(a, fontSize = 30.sp, color = EdgeGuardColors.TextPrimary)
         }
+
+        SPage.Erase -> SubPage(R.string.setting_erase_data, onBack = { go(SPage.Data) }) { EraseDataPage() }
 
         SPage.Policy -> InfoPage(R.string.setting_privacy_and_policy, onBack = { go(SPage.Data) }) { speak ->
             val header = stringResource(R.string.privacy_policy_header)
@@ -167,72 +173,18 @@ private fun SettingsMain(
             .fillMaxSize()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 20.dp)
     ) {
-        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            EdgeGuardLogo(size = 48.dp)
-            Spacer(Modifier.width(14.dp))
-            Text(stringResource(R.string.settings_title), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold,
-                color = EdgeGuardColors.TextPrimary)
-        }
+        PageHeader(stringResource(R.string.settings_title))
+        ProtectionCard(active, onStart, onStop)
         Spacer(Modifier.height(20.dp))
 
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Icon(
-                painter = painterResource(if (active) R.drawable.ic_eye else R.drawable.ic_eye_off),
-                contentDescription = null, tint = EdgeGuardColors.TextPrimary, modifier = Modifier.size(38.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(if (active) R.string.settings_status_on_title else R.string.settings_status_off_title),
-                    fontSize = 22.sp, color = EdgeGuardColors.TextPrimary
-                )
-                Text(
-                    stringResource(if (active) R.string.settings_status_on_desc else R.string.settings_status_off_desc),
-                    fontSize = 17.sp, color = EdgeGuardColors.TextPrimary
-                )
-            }
-            Switch(
-                checked = active,
-                onCheckedChange = { if (it) onStart() else onStop() },
-                modifier = Modifier.scale(1.2f),
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = EdgeGuardColors.Accent, checkedThumbColor = Color.White,
-                    uncheckedTrackColor = EdgeGuardColors.SwitchOffTrack, uncheckedThumbColor = Color.White,
-                    uncheckedBorderColor = Color.Transparent
-                )
-            )
-        }
-        Spacer(Modifier.height(28.dp))
-
-        BigCard(R.drawable.ic_lock, R.string.section_data_and_privacy, onData)
+        FeatureCard(R.drawable.ic_lock, R.string.section_data_and_privacy, EdgeGuardColors.TintBlue, onData)
+        Spacer(Modifier.height(14.dp))
+        FeatureCard(R.drawable.ic_help_circle, R.string.section_learn_and_get_help, EdgeGuardColors.TintMint, onLearn)
+        Spacer(Modifier.height(14.dp))
+        FeatureCard(R.drawable.ic_sun, R.string.settings_appearance_card, EdgeGuardColors.TintWarm, onAppearance)
         Spacer(Modifier.height(24.dp))
-        BigCard(R.drawable.ic_help_circle, R.string.section_learn_and_get_help, onLearn)
-        Spacer(Modifier.height(24.dp))
-        BigCard(R.drawable.ic_sun, R.string.settings_appearance_card, onAppearance)
-        Spacer(Modifier.height(24.dp))
-    }
-}
-
-@Composable
-private fun androidx.compose.foundation.layout.ColumnScope.BigCard(@DrawableRes icon: Int, labelRes: Int, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
-    Column(
-        Modifier
-            .fillMaxWidth(0.82f)
-            .align(Alignment.CenterHorizontally)
-            .shadow(6.dp, shape)
-            .clip(shape)
-            .background(EdgeGuardColors.CardWarm)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = EdgeGuardColors.TextPrimary, modifier = Modifier.size(84.dp))
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(labelRes), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center, color = EdgeGuardColors.TextPrimary, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 
@@ -243,6 +195,7 @@ private fun TopBar(titleRes: Int, onBack: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
             .background(EdgeGuardColors.Navy)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 18.dp),
@@ -269,16 +222,15 @@ private fun SubPage(titleRes: Int, onBack: () -> Unit, content: @Composable () -
 
 @Composable
 private fun NavRow(@DrawableRes icon: Int, labelRes: Int, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)) {
-        Row(Modifier.padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icon), contentDescription = null, tint = EdgeGuardColors.TextPrimary, modifier = Modifier.size(28.dp))
+    SoftCard(Modifier.fillMaxWidth().padding(bottom = 14.dp), onClick = onClick, contentPadding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBubble(icon, size = 52.dp, iconSize = 28.dp, bg = EdgeGuardColors.TintBlue)
             Spacer(Modifier.width(16.dp))
             Text(stringResource(labelRes), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EdgeGuardColors.TextPrimary,
                 modifier = Modifier.weight(1f))
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = EdgeGuardColors.TextPrimary,
                 modifier = Modifier.size(22.dp))
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(EdgeGuardColors.Divider))
     }
 }
 
@@ -301,25 +253,18 @@ private fun InfoPage(titleRes: Int, onBack: () -> Unit, content: @Composable (sp
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                EdgeGuardLogo(size = 64.dp)
+                EdgeGuardLogo(size = 56.dp)
                 Spacer(Modifier.weight(1f))
-                Column(
-                    Modifier
-                        .clickable(role = Role.Button) {
-                            val lang = AppPrefs.language(ctx) ?: "en"
-                            val locale = if (lang == "ms") Locale.forLanguageTag("ms-MY") else Locale.ENGLISH
-                            speech.speak(toRead, locale)
-                        }
-                        .padding(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(painterResource(R.drawable.ic_speaker), contentDescription = null,
-                        tint = EdgeGuardColors.TextMuted, modifier = Modifier.size(28.dp))
-                    Text(stringResource(R.string.btn_read_aloud), fontSize = 12.sp, color = EdgeGuardColors.TextMuted)
+                ReadAloudPill {
+                    val lang = AppPrefs.language(ctx) ?: "en"
+                    val locale = if (lang == "ms") Locale.forLanguageTag("ms-MY") else Locale.ENGLISH
+                    speech.speak(toRead, locale)
                 }
             }
             Spacer(Modifier.height(16.dp))
-            content { toRead = it }
+            SoftCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+                content { toRead = it }
+            }
         }
         PoweredBy()
     }
@@ -354,11 +299,11 @@ private fun SupportPage(onBack: () -> Unit) {
                     Text(stringResource(R.string.support_description), fontSize = 18.sp, color = EdgeGuardColors.TextPrimary)
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
             SupportButton(R.drawable.ic_call, R.string.btn_call_us) {
                 openSafely(ctx, Intent(Intent.ACTION_DIAL, Uri.parse("tel:${SupportContact.PHONE}")))
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(14.dp))
             SupportButton(R.drawable.ic_chat, R.string.btn_message_whatsapp) {
                 openSafely(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${SupportContact.WHATSAPP}")))
             }
@@ -369,21 +314,15 @@ private fun SupportPage(onBack: () -> Unit) {
 
 @Composable
 private fun SupportButton(@DrawableRes icon: Int, labelRes: Int, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
-    Column(
-        Modifier
-            .fillMaxWidth(0.7f)
-            .shadow(6.dp, shape)
-            .clip(shape)
-            .background(EdgeGuardColors.CardMint)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = EdgeGuardColors.TextPrimary, modifier = Modifier.size(72.dp))
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(labelRes), fontSize = 22.sp, color = EdgeGuardColors.TextPrimary, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 12.dp))
+    SoftCard(Modifier.fillMaxWidth(), tint = EdgeGuardColors.TintMint, onClick = onClick, contentPadding = 20.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBubble(icon, size = 64.dp, iconSize = 34.dp)
+            Spacer(Modifier.width(16.dp))
+            Text(stringResource(labelRes), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                color = EdgeGuardColors.TextPrimary, modifier = Modifier.weight(1f))
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null,
+                tint = EdgeGuardColors.TextPrimary, modifier = Modifier.size(24.dp))
+        }
     }
 }
 
@@ -452,14 +391,18 @@ private fun SectionTitle(res: Int) {
 
 @Composable
 private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = 5.dp)
             .clip(shape)
-            .background(EdgeGuardColors.Surface)
-            .then(if (selected) Modifier.border(2.dp, EdgeGuardColors.Accent, shape) else Modifier)
+            .background(if (selected) EdgeGuardColors.Accent.copy(alpha = 0.14f) else EdgeGuardColors.Card)
+            .border(
+                if (selected) 2.dp else 1.dp,
+                if (selected) EdgeGuardColors.Accent else EdgeGuardColors.Divider,
+                shape
+            )
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -469,5 +412,63 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
         if (selected) {
             Text("✓", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EdgeGuardColors.Accent)
         }
+    }
+}
+
+
+/** Erase page: says what will be deleted, then asks "Are you sure?" before deleting. */
+@Composable
+private fun EraseDataPage() {
+    val ctx = LocalContext.current
+    val repo = remember { HistoryRepository.get(ctx) }
+    val records by repo.records.collectAsState()
+    val count = records.visibleRecords().size
+    var confirm by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
+
+    SoftCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Text(stringResource(R.string.erase_desc), fontSize = 19.sp, lineHeight = 27.sp, color = EdgeGuardColors.TextPrimary)
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.stats_flagged, count), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+            color = EdgeGuardColors.TextPrimary)
+    }
+    Spacer(Modifier.height(20.dp))
+
+    val shape = RoundedCornerShape(50)
+    val enabled = count > 0
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(2.dp, if (enabled) EdgeGuardColors.Fake else EdgeGuardColors.Divider, shape)
+            .then(if (enabled) Modifier.clickable(role = Role.Button) { confirm = true } else Modifier)
+            .padding(vertical = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(stringResource(R.string.erase_button), fontSize = 20.sp, fontWeight = FontWeight.Bold,
+            color = if (enabled) EdgeGuardColors.Fake else EdgeGuardColors.TextMuted)
+    }
+    if (done) {
+        Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.erase_done), fontSize = 18.sp, color = EdgeGuardColors.TextPrimary)
+    }
+
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.erase_confirm_title), fontSize = 24.sp, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.erase_confirm_text), fontSize = 19.sp, lineHeight = 26.sp) },
+            confirmButton = {
+                TextButton(onClick = { repo.clearAll(); confirm = false; done = true }) {
+                    Text(stringResource(R.string.erase_confirm_yes), fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                        color = EdgeGuardColors.Fake)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = false }) {
+                    Text(stringResource(R.string.erase_confirm_no), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
     }
 }

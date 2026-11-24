@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_flagged">%1$d videos flagged</string>
+    <string name="filter_no_alert">No alert</string>
+    <string name="details_no_alert_title">No alert is not a guarantee</string>
+    <string name="details_no_alert_desc">EdgeGuard looks for AI labels and signs on your screen. If no alert shows, it found none, but some AI videos have no label. Stay careful.</string>
+</resources>

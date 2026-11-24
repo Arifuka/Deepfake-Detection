@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eg_working">EdgeGuard is working</string>
+    <string name="eg_not_working">EdgeGuard is not working</string>
+    <string name="eg_working_desc">It is watching TikTok for AI videos.</string>
+    <string name="eg_not_working_desc">Turn it on to get warnings about AI videos.</string>
+    <string name="setting_erase_data">Erase my data</string>
+    <string name="erase_desc">This deletes the list of videos EdgeGuard has flagged. It is stored only on this phone, and nobody else can see it.</string>
+    <string name="erase_button">Erase all history</string>
+    <string name="erase_done">Done. Your history has been erased.</string>
+    <string name="erase_confirm_title">Erase all history?</string>
+    <string name="erase_confirm_text">This cannot be undone.</string>
+    <string name="erase_confirm_yes">Yes, erase</string>
+    <string name="erase_confirm_no">No, keep it</string>
+</resources>

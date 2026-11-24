@@ -53,8 +53,8 @@
     <string name="status_fake_title">Video deepfake dikesan</string>
     <string name="status_fake_desc">Dikesan oleh algoritma EdgeGuard</string>
 
-    <string name="status_ai_label_title">Label A.I dikenal pasti</string>
-    <string name="status_ai_label_desc">Penunjuk label kandungan janaan A.I dikenal pasti</string>
+    <string name="status_ai_label_title">Unsur A.I dikesan</string>
+    <string name="status_ai_label_desc">Tanda penggunaan A.I dikesan</string>
 
     <string name="status_safe_title">Video kelihatan asli</string>
     <string name="status_safe_desc">Tiada manipulasi A.I dikesan</string>
@@ -74,8 +74,8 @@
     <string name="advice_consult_trusted_person">Rujuk ahli keluarga atau orang yang anda percaya sebelum bertindak berdasarkan video</string>
 
     <!-- Advisory Details: AI Label -->
-    <string name="details_ai_label_title">Video dilabel sebagai janaan A.I</string>
-    <string name="details_ai_label_desc">Pencipta video menandakan video sebagai janaan A.I. Kandungan video tidak semestinya satu penipuan, tetapi ia bukan rakaman sebenar.</string>
+    <string name="details_ai_label_title">Video ini mengandungi unsur A.I</string>
+    <string name="details_ai_label_desc">EdgeGuard menemui tanda A.I digunakan dalam video ini. Ini tidak semestinya penipuan, tetapi sebahagian video mungkin bukan rakaman sebenar.</string>
     <string name="advice_check_video_source">Semak sumber video sebelum berkongsi atau bertindak berdasarkan video</string>
     <string name="advice_treat_as_ad_or_animation">Anggap video seperti iklan atau animasi, bukan rakaman sebenar</string>
     <string name="advice_be_careful_money_or_info">Berhati-hati jika video meminta wang atau maklumat peribadi</string>
@@ -141,11 +141,11 @@
     <string name="section_what_you_should_do">Apa yang perlu anda lakukan</string>
 
     <!-- Alert Dialog: AI Label -->
-    <string name="alert_ai_label_subtitle">Video ini dilabel sebagai janaan A.I</string>
+    <string name="alert_ai_label_subtitle">Video ini mengandungi unsur A.I</string>
     <string name="alert_ai_label_desc">Berhati-hati sebelum berkongsi video ini. Semak sumber video terlebih dahulu.</string>
 
     <!-- Alert AI Label > Why am I seeing this? -->
-    <string name="explanation_ai_label_desc">Pencipta video menandakan video ini sebagai janaan A.I. Kandungan video ini tidak semestinya penipuan, tetapi ia bukan rakaman sebenar.</string>
+    <string name="explanation_ai_label_desc">EdgeGuard menemui tanda A.I digunakan dalam video ini, seperti label A.I atau hashtag A.I. Ini tidak semestinya penipuan, tetapi sebahagian video mungkin tidak benar.</string>
     <string name="advice_check_source">Semak sumber muat naik video</string>
     <string name="advice_treat_as_ad">Anggap video seperti iklan atau animasi, bukan rakaman sebenar</string>
     <string name="advice_be_careful_money_info">Berhati-hati jika video meminta wang atau maklumat peribadi</string>

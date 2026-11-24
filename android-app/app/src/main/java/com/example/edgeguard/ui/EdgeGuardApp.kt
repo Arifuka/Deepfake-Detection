@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,7 +70,8 @@ fun EdgeGuardApp(onStart: () -> Unit, onStop: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(inner)) {
             when (AppTab.entries[selected]) {
                 AppTab.History -> Box(Modifier.statusBarsPadding()) { HistoryScreen() }
-                AppTab.Main -> Box(Modifier.statusBarsPadding()) { MainPage(onStart = onStart, onStop = onStop) }
+                AppTab.Main -> Box(Modifier.statusBarsPadding()) { MainPage(onStart = onStart, onStop = onStop,
+                    onOpenHistory = { selected = AppTab.History.ordinal }) }
                 AppTab.Settings -> SettingsScreen(onStart = onStart, onStop = onStop)
             }
         }
@@ -79,17 +81,27 @@ fun EdgeGuardApp(onStart: () -> Unit, onStop: () -> Unit) {
 
 @Composable
 private fun EdgeGuardBottomBar(selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+    // A floating rounded bar, so the screen behind it shows around the edges.
+    val shape = RoundedCornerShape(32.dp)
+    Box(
         Modifier
             .fillMaxWidth()
-            .background(EdgeGuardColors.Navy)
             .navigationBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        AppTab.entries.forEachIndexed { i, tab ->
-            NavItem(tab = tab, isSelected = i == selected, onClick = { onSelect(i) })
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .shadow(8.dp, shape)
+                .clip(shape)
+                .background(EdgeGuardColors.Navy)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppTab.entries.forEachIndexed { i, tab ->
+                NavItem(tab = tab, isSelected = i == selected, onClick = { onSelect(i) })
+            }
         }
     }
 }

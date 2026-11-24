@@ -53,8 +53,8 @@
         <string name="status_fake_title">Deepfake detected</string>
         <string name="status_fake_desc">Detected by EdgeGuard algorithm</string>
 
-        <string name="status_ai_label_title">AI label found</string>
-        <string name="status_ai_label_desc">Identified an AI-generated label indicator</string>
+        <string name="status_ai_label_title">AI elements found</string>
+        <string name="status_ai_label_desc">Found a sign that AI was used</string>
 
         <string name="status_safe_title">Video seems authentic</string>
         <string name="status_safe_desc">No AI manipulation detected</string>
@@ -74,8 +74,8 @@
         <string name="advice_consult_trusted_person">Consult a family member or someone you trust before acting on the video</string>
 
         <!-- Advisory Details: AI Label -->
-        <string name="details_ai_label_title">This video has been labeled as AI-generated</string>
-        <string name="details_ai_label_desc">The creator marked this video as an AI-generated. That does not always mean it is a scam, but it is not a real recording.</string>
+        <string name="details_ai_label_title">This video contains AI elements</string>
+        <string name="details_ai_label_desc">EdgeGuard found a sign that AI was used in this video. That does not always mean it is a scam, but part of it may not be a real recording.</string>
         <string name="advice_check_video_source">Check video source before sharing or acting on it</string>
         <string name="advice_treat_as_ad_or_animation">Treat video like an ad or animation, not a real recording</string>
         <string name="advice_be_careful_money_or_info">Still be careful if video asks for money or personal information</string>
@@ -141,11 +141,10 @@
         <string name="section_what_you_should_do">What you should do</string>
 
         <!-- Alert Dialog: AI Label -->
-        <string name="alert_ai_label_subtitle">This video is labeled as AI-generated</string>
+        <string name="alert_ai_label_subtitle">This video contains AI elements</string>
         <string name="alert_ai_label_desc">Be careful before sharing it. Check the source first.</string>
-
         <!-- Alert AI Label > Why am I seeing this? -->
-        <string name="explanation_ai_label_desc">The video creator marked this video as an AI-made content. This does not always mean it is a scam, but it is not real recording.</string>
+        <string name="explanation_ai_label_desc">EdgeGuard found a sign that AI was used in this video, such as an AI label or AI hashtags. This does not always mean it is a scam, but part of it may not be real.</string>
         <string name="advice_check_source">Check video source</string>
         <string name="advice_treat_as_ad">Treat the video like an ad or animation, not a real recording</string>
         <string name="advice_be_careful_money_info">Be careful if it asks for money or personal information</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reason_official">Reason: the video has an AI label</string>
+    <string name="reason_hashtag">Reason: the creator used an AI hashtag</string>
+    <string name="reason_made_with">Reason: the video says it was made with an AI tool</string>
+    <string name="reason_logo">Reason: an AI tool logo was on the screen</string>
+    <string name="reason_watermark">Reason: an AI tool name was in the corner of the video</string>
+</resources>

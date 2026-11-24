@@ -1,5 +1,6 @@
 package com.example.edgeguard
 
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -66,6 +67,10 @@ class CaptureService : Service() {
     private var alerting = false
     private var noContentCount = 0
     private var latestDetectionSource = "Visual & Frequency Analysis"
+    // "new video" detector: compares the caption words between frames
+    private var captionWords: Set<String> = emptySet()
+    private var newVideoVotes = 0
+    private val ignoreWords = setOf("contains", "generated", "media", "title", "creator", "labeled", "hashtag")
 
     override fun onBind(intent: Intent?): IBinder? = null
 // companion constants and command routing
@@ -158,16 +163,20 @@ class CaptureService : Service() {
             override fun onStop() { stopSelf() }
         }, handler)
 
-        makeDetector()
-        makeInterpreter()
+        if (STAGE2_ENABLED) {
+            makeDetector()
+            makeInterpreter()
+        }
         ocrScanner = AiLabelOcrScanner(this)
         overlayWarningManager = OverlayWarningManager(this)
-        tfliteRunner = EdgeGuardTfliteRunner(
-            context = this,
-            aiThreshold = ALERT_THR,
-            rgbNormalizationMode = RgbNormalizationMode.RAW_0_TO_255,
-            invertSigmoidOutput = false
-        )
+        if (STAGE2_ENABLED) {
+            tfliteRunner = EdgeGuardTfliteRunner(
+                context = this,
+                aiThreshold = ALERT_THR,
+                rgbNormalizationMode = RgbNormalizationMode.RAW_0_TO_255,
+                invertSigmoidOutput = false
+            )
+        }
 
         val dm = resources.displayMetrics
         val w = dm.widthPixels
@@ -214,6 +223,10 @@ class CaptureService : Service() {
 
         if (ocrResult?.isAiDetected == true) {
             val matchedLabel = ocrResult.matchedKeyword ?: "AI Label"
+            if (isNewVideo(ocrScanner?.lastBottomText ?: "")) {
+                Log.d("EdgeGuard", "NEW VIDEO (caption changed) -> allow a new card")
+                overlayWarningManager?.dismissWarning()   // unlocks the one-card-per-video lock
+            }
             noContentCount = 0
             alerting = true
             EdgeGuardState.set(ProtectionState.Alerting)
@@ -226,6 +239,7 @@ class CaptureService : Service() {
             )
             return
         }
+        if (!STAGE2_ENABLED) { onNoContent(); return }
 
         // --- STAGE 2A: Pengesanan Wajah BlazeFace + MobileNetV3 + 2D FFT ---
         val faces = detector?.detect(BitmapImageBuilder(bmp).build())?.detections()
@@ -316,11 +330,32 @@ class CaptureService : Service() {
         interpreter?.run(inputBuf, out)
         return out[0][0]                                          // P(fake)
     }
+    /** True when the caption on screen is clearly different from before (2 frames in a row). */
+    private fun isNewVideo(text: String): Boolean {
+        val now = Regex("[A-Za-z]{5,}").findAll(text)
+            .map { it.value.lowercase() }
+            .filter { it !in ignoreWords }
+            .toSet()
+        if (now.size < 3) return false                       // not enough words to judge
+        if (captionWords.isEmpty()) { captionWords = now; return false }
+        val common = now.count { it in captionWords }
+        val similarity = common.toFloat() / min(now.size, captionWords.size)
+        if (similarity >= 0.3f) { newVideoVotes = 0; captionWords = now; return false }
+        newVideoVotes++
+        if (newVideoVotes >= 2) {
+            newVideoVotes = 0
+            captionWords = now
+            return true
+        }
+        return false
+    }
 
     private fun onNoContent() {
         noContentCount++
         if (noContentCount >= 6) {                  // ~3 seconds without suspicious content: reset
             scores.clear()
+            captionWords = emptySet()
+            newVideoVotes = 0
             if (alerting) {
                 alerting = false
                 dismissOverlaySafely()
@@ -396,6 +431,7 @@ class CaptureService : Service() {
         // and updates EdgeGuardstates so UI switch reflects that protection is active
         const val EXTRA_DATA = "data"
         private const val CHANNEL_ID = "edgeguard_capture"
+        private const val STAGE2_ENABLED = false
         private const val ALERT_THR = 0.70f   // a frame counts as "fake" above this
         private const val CLEAR_THR = 0.40f   // alert clears when the average drops below this
     }

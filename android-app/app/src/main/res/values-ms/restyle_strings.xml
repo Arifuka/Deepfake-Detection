@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eg_working">EdgeGuard sedang berfungsi</string>
+    <string name="eg_not_working">EdgeGuard tidak berfungsi</string>
+    <string name="eg_working_desc">Ia sedang memantau TikTok untuk video AI.</string>
+    <string name="eg_not_working_desc">Hidupkan untuk menerima amaran video AI.</string>
+    <string name="setting_erase_data">Padam data saya</string>
+    <string name="erase_desc">Ini memadam senarai video yang ditanda oleh EdgeGuard. Ia disimpan pada telefon ini sahaja, dan tiada orang lain boleh melihatnya.</string>
+    <string name="erase_button">Padam semua sejarah</string>
+    <string name="erase_done">Siap. Sejarah anda telah dipadam.</string>
+    <string name="erase_confirm_title">Padam semua sejarah?</string>
+    <string name="erase_confirm_text">Tindakan ini tidak boleh dibatalkan.</string>
+    <string name="erase_confirm_yes">Ya, padam</string>
+    <string name="erase_confirm_no">Tidak, simpan</string>
+</resources>

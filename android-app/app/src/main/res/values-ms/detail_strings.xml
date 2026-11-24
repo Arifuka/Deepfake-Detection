@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reason_official">Sebab: video ini ada label A.I</string>
+    <string name="reason_hashtag">Sebab: pembuat video menggunakan hashtag A.I</string>
+    <string name="reason_made_with">Sebab: video ini menyatakan ia dibuat dengan alat A.I</string>
+    <string name="reason_logo">Sebab: logo alat A.I kelihatan pada skrin</string>
+    <string name="reason_watermark">Sebab: nama alat A.I berada di sudut video</string>
+</resources>
