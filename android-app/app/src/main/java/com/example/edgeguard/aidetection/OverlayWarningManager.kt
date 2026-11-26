@@ -15,6 +15,8 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.example.edgeguard.OverlayAlertCategory
+import com.example.edgeguard.R
 
 class OverlayWarningManager(context: Context) {
 
@@ -24,16 +26,44 @@ class OverlayWarningManager(context: Context) {
 
     private var currentOverlayView: View? = null
     private var lastShownTimestampMs = 0L
-    private val cooldownMs = 8000L // Elak pop-up muncul berulang kali dalam 8 saat
+    private var lastShownCategory: OverlayAlertCategory? = null
+    private val cooldownMs = 8000L // Elak pop-up kategori sama muncul berulang kali dalam 8 saat
 
     private val autoDismissRunnable = Runnable { dismissWarning() }
 
-    fun showAiWarning(detectionSource: String) {
+    fun showAiWarning(
+        source: String,
+        category: OverlayAlertCategory = OverlayAlertCategory.FAKE
+    ) {
         if (!Settings.canDrawOverlays(appContext)) return
 
         val now = SystemClock.elapsedRealtime()
-        if ((now - lastShownTimestampMs) < cooldownMs) return
+        // Benarkan kemas kini serta-merta jika kategori berubah (cth. dari Partially Fake ke Fake),
+        // tetapi kekalkan cooldown 8 saat jika kategori adalah sama.
+        if (category == lastShownCategory && (now - lastShownTimestampMs) < cooldownMs) return
         lastShownTimestampMs = now
+        lastShownCategory = category
+
+        // Pilih teks & warna kad kontras tinggi mengikut 3 kategori baharu
+        val (titleText, descText, cardHexColor) = when (category) {
+            OverlayAlertCategory.PARTIAL_FAKE -> Triple(
+                appContext.getString(R.string.alert_partial_fake_title),
+                appContext.getString(R.string.alert_partial_fake_desc),
+                "#BF360C" // Jingga gelap kontras tinggi (Amaran separa palsu)
+            )
+            OverlayAlertCategory.FAKE -> Triple(
+                appContext.getString(R.string.alert_fake_title),
+                appContext.getString(R.string.alert_fake_desc),
+                "#B71C1C" // Merah gelap kontras tinggi (Amaran video palsu)
+            )
+            OverlayAlertCategory.AI_GENERATED -> Triple(
+                appContext.getString(R.string.alert_ai_label_title),
+                appContext.getString(R.string.alert_ai_label_desc),
+                "#263238" // Kelabu gelap / slate kontras tinggi (Makluman label AI)
+            )
+        }
+
+        val okButtonText = appContext.getString(R.string.btn_ok)
 
         mainHandler.post {
             dismissWarning() // Buang amaran lama jika masih terbuka
@@ -42,32 +72,30 @@ class OverlayWarningManager(context: Context) {
                 orientation = LinearLayout.VERTICAL
                 setPadding(48, 36, 48, 36)
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#B71C1C")) // Merah gelap kontras tinggi
+                    setColor(Color.parseColor(cardHexColor))
                     cornerRadius = 32f
                     setStroke(4, Color.WHITE)
                 }
             }
 
             val titleView = TextView(appContext).apply {
-                text = "⚠️ AMARAN KANDUNGAN AI / AI WARNING"
+                text = "⚠️ $titleText"
                 setTextColor(Color.WHITE)
-                textSize = 18f
+                textSize = 20f
                 setTypeface(null, Typeface.BOLD)
             }
 
             val bodyView = TextView(appContext).apply {
-                text = "Kandungan atau babak dijana AI dikesan dalam video ini. Sila semak kesahihan sebelum percaya atau berkongsi.\n" +
-                        "(AI-generated content or scenes detected in this video. Please verify before trusting.)\n\n" +
-                        "Sumber / Source: $detectionSource"
+                text = descText
                 setTextColor(Color.WHITE)
-                textSize = 15f
-                setPadding(0, 16, 0, 24)
+                textSize = 17f
+                setPadding(0, 14, 0, 24)
             }
 
             val closeButton = Button(appContext).apply {
-                text = "FAHAM / DISMISS"
-                setTextColor(Color.parseColor("#B71C1C"))
-                textSize = 15f
+                text = okButtonText
+                setTextColor(Color.parseColor(cardHexColor))
+                textSize = 17f
                 setTypeface(null, Typeface.BOLD)
                 background = GradientDrawable().apply {
                     setColor(Color.WHITE)
@@ -88,13 +116,12 @@ class OverlayWarningManager(context: Context) {
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                y = 140 // Jarak sedikit dari status bar atas
+                y = 140
             }
 
             try {
                 windowManager.addView(container, params)
                 currentOverlayView = container
-                // Tutup automatik selepas 7 saat supaya tidak menghalang skrin terlalu lama
                 mainHandler.postDelayed(autoDismissRunnable, 7000L)
             } catch (e: Exception) {
                 currentOverlayView = null

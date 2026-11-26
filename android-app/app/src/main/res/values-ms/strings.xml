@@ -1,8 +1,10 @@
 <resources>
     <string name="app_name">EdgeGuard</string>
     <string name="accessibility_service_description">Pengesanan AI EdgeGuard</string>
+
     <!-- Splash Screen -->
     <string name="splash_title">EDGEGUARD: DEEPFAKE DETECTION</string>
+
     <!-- Language Selection Screen -->
     <string name="language_select_title">Pilih bahasa anda</string>
     <string name="language_select_subtitle">Choose your language</string>
@@ -10,7 +12,8 @@
     <string name="lang_name_en">English</string>
     <string name="lang_recommended">Disyorkan</string>
     <string name="btn_continue">Teruskan</string>
-    <!--- Welcoming page and agreement -->
+
+    <!-- Welcoming page and agreement -->
     <string name="welcome_title">Selamat datang ke EdgeGuard</string>
     <string name="permission_notice">Sebelum bermula, EdgeGuard memerlukan kebenaran anda untuk memaparkan mesej apabila ia mengesan kandungan yang disyaki deepfake semasa anda menggunakan TikTok.</string>
 
@@ -24,7 +27,29 @@
     <string name="privacy_no_data_leaves_phone">Tiada data yang meninggalkan peranti anda.</string>
 
     <string name="btn_agree_and_continue">Setuju dan teruskan</string>
-    <!-- Main page -->
+
+    <!-- [NEW] Educate & Awareness Onboarding (3 Kad) -->
+    <string name="btn_skip">Langkau</string>
+    <string name="btn_listen">Dengar</string>
+    <string name="btn_next">Seterusnya</string>
+    <string name="awareness_did_you_know">Tahukah anda?</string>
+
+    <string name="awareness_card1_stat">Kurang 15% warga emas di Malaysia (berumur 65 ke atas) kenal istilah “deepfake”</string>
+    <string name="awareness_card1_title">Video &amp; Gambar Nampak Asli, Tapi Mungkin A.I.</string>
+    <string name="awareness_card1_desc">Teknologi A.I. mampu mencipta video baharu atau menggerakkan gambar pegun sehingga wajah, pergerakan, dan suasana kelihatan seperti rakaman sebenar.</string>
+    <string name="awareness_card1_source">Sumber: Tinjauan Persepsi Deepfake Malaysia (2025/2026); Ofcom (2024, dipetik dalam Mittal, IJFMR); AFP Fact Check (2025)</string>
+
+    <string name="awareness_card2_stat">RM 255 juta kerugian warga emas akibat penipuan di Malaysia (2024)</string>
+    <string name="awareness_card2_title">Waspada Video A.I. Iklan Ubat, Bantuan Kewangan &amp; Lokasi Palsu</string>
+    <string name="awareness_card2_desc">Penipu mencipta video A.I. berwajah doktor dan pembaca berita untuk menjual ubat palsu, menyamar sebagai pemimpin yang menawarkan bantuan kewangan, malah mencipta video lokasi pelancongan palsu yang memperdaya warga emas memandu lebih 300 km untuk ke tempat tersebut.</string>
+    <string name="awareness_card2_source">Sumber: Malay Mail / Bukit Aman (2024); The Straits Times (2025); AFP Fact Check (2025); Daily Express Malaysia (2026)</string>
+
+    <string name="awareness_card3_stat">38% warga emas berumur 50 ke atas pernah mempercayai kandungan A.I., 31% tidak pasti</string>
+    <string name="awareness_card3_title">Mata Mudah Tertipu, Biar EdgeGuard Semak Untuk Anda</string>
+    <string name="awareness_card3_desc">Gaya penyampaian berita TV, perubahan penglihatan faktor usia, dan keletihan menatal menyukarkan anda mengesan kecacatan halus video A.I. Aktifkan perlindungan di halaman utama untuk amaran visual dan suara automatik.</string>
+    <string name="awareness_card3_source">Sumber: Australian Seniors Scams Report (2025); Banyasz et al. (2026); Loth et al. (2026); Chow et al. (2022)</string>
+
+    <!-- Main page (Juga digunakan untuk label toggle di Settings) -->
     <string name="main_header_title">EDGEGUARD: Pengesanan deepfake</string>
     <string name="section_protection">PERLINDUNGAN</string>
     <string name="protection_description">Mengesan deepfake semasa anda melayari TikTok</string>
@@ -34,8 +59,8 @@
     <string name="nav_history">Sejarah</string>
     <string name="nav_main_page">Halaman Utama</string>
     <string name="nav_settings">Tetapan</string>
+
     <!-- History -->
-    <!-- Dynamic Statistics Placeholders -->
     <string name="stats_videos_watched">%1$d video ditonton</string>
     <string name="stats_deepfakes_detected">%1$d deepfake dikesan</string>
 
@@ -46,7 +71,6 @@
     <string name="filter_safe">Selamat</string>
 
     <!-- Dynamic History Record Formatters -->
-    <!-- Usage: getString(R.string.history_item_timestamp, formattedTime) -->
     <string name="history_item_timestamp">%1$s</string>
 
     <!-- Item Status Titles -->
@@ -59,19 +83,20 @@
     <string name="status_safe_title">Video kelihatan asli</string>
     <string name="status_safe_desc">Tiada manipulasi A.I dikesan</string>
 
-    <!-- Generic Dynamic Card Format (Tag + Title + Description + Time) -->
+    <!-- Generic Dynamic Card Format -->
     <string name="history_record_summary">%1$s • %2$s • %3$s</string>
 
     <!-- Advisory Details -->
     <string name="btn_read_aloud">Bacakan</string>
     <string name="section_you_are_advised_to">Anda dinasihatkan supaya:</string>
 
-    <!-- Advisory Details: Fake -->
+    <!-- [UPDATED] Advisory Details: Fake -->
     <string name="details_fake_title">Video disyaki palsu</string>
     <string name="details_fake_desc">EdgeGuard mengesan petunjuk bahawa wajah atau imej dalam video ini dicipta menggunakan A.I. Video ini mungkin cuba memperdayakan anda.</string>
+    <string name="details_fake_partial_note">Nota Separa Palsu: Jika permulaan video kelihatan sebenar, babak palsu mungkin diselitkan di bahagian tengah atau akhir video.</string>
     <string name="advice_avoid_trusting_content">Elakkan percaya kandungan yang dipaparkan dalam video</string>
     <string name="advice_avoid_transferring_money">Elakkan memindah wang berdasarkan kandungan video</string>
-    <string name="advice_consult_trusted_person">Rujuk ahli keluarga atau orang yang anda percaya sebelum bertindak berdasarkan video</string>
+    <string name="advice_consult_trusted_person">Rujuk ahli keluarga atau orang yang anda percayai sebelum bertindak berdasarkan video</string>
 
     <!-- Advisory Details: AI Label -->
     <string name="details_ai_label_title">Video dilabel sebagai janaan A.I</string>
@@ -84,7 +109,8 @@
     <string name="details_safe_title">Tiada tanda A.I dikesan</string>
     <string name="details_safe_desc">EdgeGuard tidak menemui tanda manipulasi A.I dalam video. Tiada alat pengesanan yang sempurna, jadi tetap berhati-hati.</string>
     <string name="advice_report_video">Laporkan video jika terdapat perkara yang mencurigakan</string>
-    <!-- Settings-->
+
+    <!-- Settings -->
     <string name="settings_title">Tetapan</string>
 
     <!-- Status States -->
@@ -133,32 +159,18 @@
     <string name="btn_call_us">Hubungi kami</string>
     <string name="btn_message_whatsapp">Mesej kami melalui WhatsApp</string>
 
-    <!-- Common Alert Controls -->
-    <string name="alert_title">Perhatian</string>
+    <!-- [UPDATED] Simplified Overlay Alert Controls -->
     <string name="btn_ok">OK</string>
-    <string name="btn_why_am_i_seeing_this">Mengapa saya melihat ini?</string>
-    <string name="btn_i_understand_return">Saya faham, Kembali</string>
-    <string name="section_what_you_should_do">Apa yang perlu anda lakukan</string>
 
-    <!-- Alert Dialog: AI Label -->
-    <string name="alert_ai_label_subtitle">Video ini dilabel sebagai janaan A.I</string>
-    <string name="alert_ai_label_desc">Berhati-hati sebelum berkongsi video ini. Semak sumber video terlebih dahulu.</string>
+    <!-- Overlay Alert: Partially Fake Content -->
+    <string name="alert_partial_fake_title">Kandungan separa palsu</string>
+    <string name="alert_partial_fake_desc">Bahagian tengah/akhir video dikesan sebagai palsu.</string>
 
-    <!-- Alert AI Label > Why am I seeing this? -->
-    <string name="explanation_ai_label_desc">Pencipta video menandakan video ini sebagai janaan A.I. Kandungan video ini tidak semestinya penipuan, tetapi ia bukan rakaman sebenar.</string>
-    <string name="advice_check_source">Semak sumber muat naik video</string>
-    <string name="advice_treat_as_ad">Anggap video seperti iklan atau animasi, bukan rakaman sebenar</string>
-    <string name="advice_be_careful_money_info">Berhati-hati jika video meminta wang atau maklumat peribadi</string>
+    <!-- Overlay Alert: Fake Video -->
+    <string name="alert_fake_title">Video palsu</string>
+    <string name="alert_fake_desc">Jangan percaya atau hantar wang.</string>
 
-    <!-- Alert Dialog: Fake -->
-    <string name="alert_fake_subtitle">Video ini disyaki palsu</string>
-    <string name="alert_fake_desc">Elakkan percaya kandungan video, menghantar wang atau kongsi maklumat peribadi berdasarkan video ini</string>
-
-    <!-- Alert Fake > Why am I seeing this? -->
-    <string name="explanation_fake_desc">EdgeGuard mengesan petunjuk bahawa wajah atau imej dalam video ini mungkin dijana menggunakan A.I. Video ini mungkin cuba memperdayakan anda.</string>
-    <string name="advice_avoid_trusting_video_content">Elakkan mempercayai kandungan video ini</string>
-    <string name="advice_avoid_transferring_money_video">Elakkan memindah wang berdasarkan video ini</string>
-    <string name="advice_consult_trusted_person_action">Rujuk ahli keluarga atau orang yang anda percaya sebelum bertindak berdasarkan video ini</string>
-
+    <!-- Overlay Alert: AI-Generated Video -->
+    <string name="alert_ai_label_title">Video janaan AI</string>
+    <string name="alert_ai_label_desc">Semak kesahihan video sebelum kongsi.</string>
 </resources>
-

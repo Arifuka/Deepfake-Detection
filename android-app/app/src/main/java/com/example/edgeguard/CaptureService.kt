@@ -38,6 +38,12 @@ import java.nio.ByteOrder
 import kotlin.math.max
 import kotlin.math.min
 
+enum class OverlayAlertCategory {
+    AI_GENERATED,
+    FAKE,
+    PARTIAL_FAKE
+}
+
 class CaptureService : Service() {
 
     private var projection: MediaProjection? = null
@@ -64,18 +70,18 @@ class CaptureService : Service() {
     private val scores = ArrayDeque<Float>()
     private var alerting = false
     private var noContentCount = 0
+    private var cleanFramesCount = 0
     private var latestDetectionSource = "Visual & Frequency Analysis"
 
     override fun onBind(intent: Intent?): IBinder? = null
-// companion constants and command routing
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            stopSelf() // the service immediately triggers cleanup stopself() and shutdown
+            stopSelf()
             return START_NOT_STICKY
         }
         startAsForeground()
-///otherwise, extracts extra_code and extra_data and update edgeguardstate so UI switch reflects
-    /// that protection is active
+
         val code = intent?.getIntExtra(EXTRA_CODE, 0) ?: 0
         val data: Intent? = if (Build.VERSION.SDK_INT >= 33)
             intent?.getParcelableExtra(EXTRA_DATA, Intent::class.java)
@@ -83,9 +89,7 @@ class CaptureService : Service() {
 
         if (data == null) {
             stopSelf()
-            return START_NOT_STICKY  // tells Android not to automatically
-                                    //- restart the service if killed, bcs MediaProjection secuirty tokens
-                                    //-cannot be reused after a crash
+            return START_NOT_STICKY
         }
         startCapture(code, data)
         EdgeGuardState.set(ProtectionState.On)
@@ -93,8 +97,6 @@ class CaptureService : Service() {
     }
 
     private fun startAsForeground() {
-        //Android strictly blocks background apps from silently recording screen
-        //-unless user sees a persistent status bar notif
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(
@@ -110,8 +112,8 @@ class CaptureService : Service() {
         }
 
         val notif: Notification = builder
-            .setContentTitle("EdgeGuard is protecting you")
-            .setContentText("Checking videos on your screen")
+            .setContentTitle(getString(R.string.settings_status_on_title))
+            .setContentText(getString(R.string.protection_description))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
             .build()
@@ -145,7 +147,6 @@ class CaptureService : Service() {
     private fun startCapture(code: Int, data: Intent) {
         thread = HandlerThread("edgeguard-capture").also { it.start() }
         val handler = Handler(thread!!.looper)
-            // MediaProjection: The authorized screen-capture session unlocked by the user's permission token.
         val mpm = getSystemService(MediaProjectionManager::class.java)
         val p = mpm.getMediaProjection(code, data)
         if (p == null) {
@@ -171,30 +172,24 @@ class CaptureService : Service() {
         val dm = resources.displayMetrics
         val w = dm.widthPixels
         val h = dm.heightPixels
-        // ImageReader: : A memory buffer configured in RGBA_8888 pixel format that acts like
-        // a digital film roll catching incoming frames (maxImages = 2 keeps memory usage tiny).
         val r = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
         reader = r
-        //VirtualDisplay: An invisible mirror of the phone screen that projects
-        // -live tiktok pixels directly into the ImageReader's surface
         display = p.createVirtualDisplay(
             "edgeguard", w, h, dm.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             r.surface, null, handler
         )
-        // TikTok renders at 60-120 frames per second, which would overheat
-        // -the phone if EdgeGuard ran OCR/AI on every single frame
 
         r.setOnImageAvailableListener({ ir ->
             val img = ir.acquireLatestImage() ?: return@setOnImageAvailableListener
             val now = SystemClock.elapsedRealtime()
-            if (now - lastMs < 500) {                  // ~2 frames per second
+            if (now - lastMs < 500) {
                 img.close()
                 return@setOnImageAvailableListener
             }
             lastMs = now
             val bmp = toBitmap(img)
-            img.close()                                // always close, or capture freezes
+            img.close()
             processFrame(bmp)
             bmp.recycle()
         }, handler)
@@ -216,7 +211,11 @@ class CaptureService : Service() {
             noContentCount = 0
             alerting = true
             EdgeGuardState.set(ProtectionState.Alerting)
-            overlayWarningManager?.showAiWarning("Stage 1 OCR ($matchedLabel)")
+            // Hantar kategori AI_GENERATED ke OverlayWarningManager
+            overlayWarningManager?.showAiWarning(
+                source = "Stage 1 OCR ($matchedLabel)",
+                category = OverlayAlertCategory.AI_GENERATED
+            )
 
             val ms = SystemClock.elapsedRealtime() - t0
             Log.d(
@@ -279,7 +278,6 @@ class CaptureService : Service() {
         }
     }
 
-    // same recipe as training: square box, side = longer edge * 1.4, resize to 224x224
     private fun cropFace(bmp: Bitmap, b: RectF): Bitmap? {
         val cx = (b.left + b.right) / 2f
         val cy = (b.top + b.bottom) / 2f
@@ -306,20 +304,21 @@ class CaptureService : Service() {
         face.getPixels(pixels, 0, 224, 0, 0, 224, 224)
         inputBuf.rewind()
         for (px in pixels) {
-            inputBuf.putFloat(((px shr 16) and 0xFF).toFloat())   // R
-            inputBuf.putFloat(((px shr 8) and 0xFF).toFloat())    // G
-            inputBuf.putFloat((px and 0xFF).toFloat())            // B
+            inputBuf.putFloat(((px shr 16) and 0xFF).toFloat())
+            inputBuf.putFloat(((px shr 8) and 0xFF).toFloat())
+            inputBuf.putFloat((px and 0xFF).toFloat())
         }
         inputBuf.rewind()
         val out = Array(1) { FloatArray(1) }
         interpreter?.run(inputBuf, out)
-        return out[0][0]                                          // P(fake)
+        return out[0][0]
     }
 
     private fun onNoContent() {
         noContentCount++
-        if (noContentCount >= 6) {                  // ~3 seconds without suspicious content: reset
+        if (noContentCount >= 6) {
             scores.clear()
+            cleanFramesCount = 0
             if (alerting) {
                 alerting = false
                 dismissOverlaySafely()
@@ -331,6 +330,12 @@ class CaptureService : Service() {
 
     private fun onScore(p: Float) {
         noContentCount = 0
+
+        // Jejak jika permulaan video kelihatan asli sebelum babak palsu muncul di tengah/akhir
+        if (!alerting && p < CLEAR_THR) {
+            cleanFramesCount++
+        }
+
         scores.addLast(p)
         if (scores.size > 5) scores.removeFirst()
         val hi = scores.count { it > ALERT_THR }
@@ -340,12 +345,21 @@ class CaptureService : Service() {
             alerting = true
         } else if (alerting && scores.size >= 5 && scores.average() < CLEAR_THR) {
             alerting = false
+            cleanFramesCount = 0
         }
 
         EdgeGuardState.set(if (alerting) ProtectionState.Alerting else ProtectionState.On)
 
         if (alerting) {
-            overlayWarningManager?.showAiWarning(latestDetectionSource)
+            val category = if (cleanFramesCount >= 2) {
+                OverlayAlertCategory.PARTIAL_FAKE
+            } else {
+                OverlayAlertCategory.FAKE
+            }
+            overlayWarningManager?.showAiWarning(
+                source = latestDetectionSource,
+                category = category
+            )
         } else if (wasAlerting) {
             dismissOverlaySafely()
         }
@@ -381,21 +395,16 @@ class CaptureService : Service() {
         interpreter?.close()
         tfliteRunner?.close()
         thread?.quitSafely()
-        // Ensures zero memory leaks and turns off Android's "casting/recording" status
-        //-icon the moment the user toggles EdgeGuard OFF.
         EdgeGuardState.set(ProtectionState.Off)
         super.onDestroy()
     }
 
     companion object {
-        // Everytime MainActivity calls startForegroundService() or startService(),
-        //Android delivers that Intent to onStartCommand()
-        const val ACTION_STOP = "edgeguard.STOP" //service triggers cleanup stopSelf()and//shuts down
-        const val EXTRA_CODE = "code" // the permission Intent token from Android's screen capture dialogue
-        // and updates EdgeGuardstates so UI switch reflects that protection is active
+        const val ACTION_STOP = "edgeguard.STOP"
+        const val EXTRA_CODE = "code"
         const val EXTRA_DATA = "data"
         private const val CHANNEL_ID = "edgeguard_capture"
-        private const val ALERT_THR = 0.70f   // a frame counts as "fake" above this
-        private const val CLEAR_THR = 0.40f   // alert clears when the average drops below this
+        private const val ALERT_THR = 0.70f
+        private const val CLEAR_THR = 0.40f
     }
 }
