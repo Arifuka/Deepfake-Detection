@@ -230,7 +230,8 @@ class CaptureService : Service() {
             noContentCount = 0
             alerting = true
             EdgeGuardState.set(ProtectionState.Alerting)
-            overlayWarningManager?.show(DetectionType.AI_LABEL, "Stage 1 OCR ($matchedLabel)")
+            val caption = (ocrScanner?.lastBottomText ?: "").replace(Regex("\\s+"), " ").trim().take(70)
+            overlayWarningManager?.show(DetectionType.AI_LABEL, "Stage 1 OCR ($matchedLabel)\u001F$caption")
 
             val ms = SystemClock.elapsedRealtime() - t0
             Log.d(

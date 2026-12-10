@@ -61,16 +61,41 @@ class AiLabelOcrScanner(context: Context? = null) {
     // ---- 3. Hashtags ----
     // "Made-by" tags say how the video was made. One of them is enough.
     private val strongAiTags = setOf(
-        "aigenerated", "aigeneration", "aivideo", "aivideos", "aiart", "aiartist", "aiartgenerator",
-        "aiimage", "aiimages", "aigc", "aivideogeneration", "madewithai", "realisticai",
-        "soraai", "klingai", "veoai", "dijanaai"
+        "aigenerated", "aigeneration", "aigc", "madewithai", "createdwithai", "generatedwithai",
+        "aivideo", "aivideogeneration", "aiart", "aiartist", "aiartwork", "aiimage",
+        "realisticai", "aianimation", "aishortfilm", "aimovie", "aiinfluencer", "aimodel",
+        "soraai", "sora2", "klingai", "veoai", "veo3", "pikaai", "runwayml", "runwayai",
+        "hailuoai", "midjourney", "heygen", "dijanaai"
     )
     // "Topic" tags could just be about AI (tutorials, news). They need 3 together.
     private val topicAiTags = setOf(
         "ai", "aitools", "aiavatar", "aivibes", "aichannel", "aicreative", "aiedit",
-        "aimusic", "aifilm", "aivideoeffect", "deepfake"
+        "aimusic", "aifilm", "aifilmmaking", "aivideoeffect", "deepfake", "aiorreal",
+        "artificialintelligence", "aitrend", "aifilter", "aieffect", "aicontent",
+        "aicreator", "creativeai", "generativeai", "genai", "aitech", "aitutorial", "chatgpt"
     )
-    private val aiHashtagWords = strongAiTags + topicAiTags
+    // Tags starting with these say the video was made with AI.
+    private val strongTagPrefixes = listOf("aigenerat", "aivideo", "aiart", "aiimage", "aianimation")
+    // A tool name as a hashtag (#kling, #nanobanana) counts as a weak tag.
+    private val toolTags = generatorNames.map { it.replace(" ", "").replace("-", "") }.toSet() + setOf("dreamina")
+    private enum class TagKind { STRONG, WEAK }
+
+    private fun tagKind(raw: String): TagKind? {
+        // OCR often reads the last "AI" as "Al", so try both spellings
+        val tries = if (raw.endsWith("al")) listOf(raw, raw.dropLast(2) + "ai") else listOf(raw)
+        for (t in tries) {
+            val one = if (t.length > 3 && t.endsWith("s")) t.dropLast(1) else t   // aiavatars -> aiavatar
+            if (t in strongAiTags || one in strongAiTags) return TagKind.STRONG
+            if (strongTagPrefixes.any { t.startsWith(it) }) return TagKind.STRONG
+            if ((t.startsWith("madewith") || t.startsWith("createdwith") || t.startsWith("generatedwith"))
+                && t.endsWith("ai")) return TagKind.STRONG
+        }
+        for (t in tries) {
+            val one = if (t.length > 3 && t.endsWith("s")) t.dropLast(1) else t
+            if (t in topicAiTags || one in topicAiTags || t in toolTags) return TagKind.WEAK
+        }
+        return null
+    }
     private val hashtagRegex = Regex("#([A-Za-z0-9_]+)")
     private val minAiHashtags = 3
 
@@ -221,17 +246,14 @@ class AiLabelOcrScanner(context: Context? = null) {
             if (regex.containsMatchIn(text)) return if (area == "corner") name else "$name (made with)"
         }
 
-        // 3. hashtags (OCR often reads the last "AI" as "Al", so fix that first)
-        val tags = hashtagRegex.findAll(text)
+        // 3. hashtags (strong tag, or at least 3 weak tags; plurals, prefixes and tool tags handled in tagKind)
+        val found = hashtagRegex.findAll(text)
             .map { it.groupValues[1].lowercase() }
-            .map { t ->
-                if (t.endsWith("al") && (t.dropLast(2) + "ai") in aiHashtagWords) t.dropLast(2) + "ai" else t
-            }
-            .filter { it in aiHashtagWords }
-            .toSet()
-        val strongCount = tags.count { it in strongAiTags }
-        if (strongCount >= 1) return "creator AI hashtag (${tags.joinToString(",")})"
-        if (tags.size >= minAiHashtags) return "creator AI hashtags x${tags.size}"
+            .mapNotNull { t -> tagKind(t)?.let { kind -> t to kind } }
+            .toMap()
+        val strong = found.filterValues { it == TagKind.STRONG }.keys
+        if (strong.isNotEmpty()) return "creator AI hashtag (${strong.joinToString(",")})"
+        if (found.size >= minAiHashtags) return "creator AI hashtags x${found.size}"
 
         return null
     }
